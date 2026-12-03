@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#FDF8F5"/>
+  <circle cx="256" cy="256" r="196" fill="#FBE6E8"/>
+  <!-- Cupcake frosting swirl -->
+  <path d="M168 242c0-48 40-84 88-84 14 0 27 3 39 9 9-17 24-29 42-33-4 17 5 35 19 46 18 14 28 36 28 62 0 18-14 32-32 32H200c-18 0-32-14-32-32z" fill="#F4B8C1"/>
+  <path d="M210 218c16-24 44-34 72-24 22 8 38 26 42 48H198c2-9 6-17 12-24z" fill="#FDF8F5" opacity="0.45"/>
+  <!-- Cherry / berry on top -->
+  <circle cx="256" cy="144" r="24" fill="#5C3A2E"/>
+  <circle cx="249" cy="137" r="6" fill="#FBE6E8" opacity="0.65"/>
+  <!-- Cupcake wrapper -->
+  <path d="M174 274h164l-24 112c-4 16-18 28-35 28h-46c-17 0-31-12-35-28l-24-112z" fill="#5C3A2E"/>
+  <!-- Wrapper pleats -->
+  <path d="M214 274l12 140M256 274v140M298 274l-12 140" stroke="#7A5243" stroke-width="10" stroke-linecap="round"/>
+</svg>
