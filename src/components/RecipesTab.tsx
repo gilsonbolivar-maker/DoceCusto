@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  ApplianceUsage,
   ExtraCostsConfig,
   Ingredient,
   PackagingItem,
@@ -25,9 +26,11 @@ import {
   calculateRecipeCostBreakdown,
   calculateRecipeItemCost,
   createId,
+  defaultApplianceUsageForNewRecipe,
   formatBRL,
   formatNumberBR,
   getCompatibleUnitsForIngredient,
+  getResolvedApplianceUsage,
 } from '../utils/calculations';
 
 interface RecipesTabProps {
@@ -74,6 +77,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
   const [notes, setNotes] = useState('');
   const [recipeIngredients, setRecipeIngredients] = useState<RecipeIngredientItem[]>([]);
   const [packaging, setPackaging] = useState<PackagingItem[]>([]);
+  const [applianceUsage, setApplianceUsage] = useState<ApplianceUsage[]>([]);
 
   const ingMap = useMemo(() => new Map(ingredients.map((i) => [i.id, i])), [ingredients]);
 
@@ -110,6 +114,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
         : []
     );
     setPackaging([]);
+    setApplianceUsage(defaultApplianceUsageForNewRecipe(extraCosts));
     setFormError(null);
     setIsEditorOpen(true);
   };
@@ -126,6 +131,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
     setNotes(rec.notes || '');
     setRecipeIngredients(rec.ingredients.map((i) => ({ ...i })));
     setPackaging(rec.packaging.map((p) => ({ ...p })));
+    setApplianceUsage(getResolvedApplianceUsage(rec, extraCosts));
     setFormError(null);
     setIsEditorOpen(true);
   };
@@ -254,6 +260,10 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
       profitMarginPercent: editingRecipe ? editingRecipe.profitMarginPercent : 100,
       ingredients: recipeIngredients.filter((i) => i.quantity > 0),
       packaging: cleanPackaging,
+      applianceUsage: applianceUsage.map((u) => ({
+        ...u,
+        minutes: Math.max(0, u.minutes || 0),
+      })),
       notes: notes.trim(),
     };
 
@@ -596,6 +606,102 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                   </div>
                 </div>
               </div>
+
+              {extraCosts.appliances.length > 0 && (
+                <div className="border-t border-cream-200 pt-5">
+                  <h3 className="text-base font-bold text-choco-900">
+                    Aparelhos nesta receita
+                  </h3>
+                  <p className="mt-1 text-xs text-choco-500">
+                    Marque o que foi usado e informe os minutos. A potência vem da aba Custos
+                    Extras.
+                  </p>
+                  <div className="mt-3 space-y-2">
+                    {extraCosts.appliances.map((app) => {
+                      const usage = applianceUsage.find((u) => u.applianceId === app.id) || {
+                        applianceId: app.id,
+                        minutes: 0,
+                        enabled: false,
+                      };
+                      const cost =
+                        usage.enabled && usage.minutes > 0 && app.watts > 0
+                          ? (app.watts / 1000) * (usage.minutes / 60) * extraCosts.kwhPrice
+                          : 0;
+                      return (
+                        <div
+                          key={app.id}
+                          className="rounded-2xl border border-choco-200 bg-white p-3"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <label className="flex items-center gap-2.5 cursor-pointer min-h-[36px]">
+                              <input
+                                type="checkbox"
+                                checked={usage.enabled}
+                                onChange={(e) => {
+                                  const enabled = e.target.checked;
+                                  setApplianceUsage((prev) => {
+                                    const next = getResolvedApplianceUsage(
+                                      { applianceUsage: prev },
+                                      extraCosts
+                                    );
+                                    return next.map((u) =>
+                                      u.applianceId === app.id
+                                        ? {
+                                            ...u,
+                                            enabled,
+                                            minutes:
+                                              enabled && u.minutes === 0
+                                                ? app.minutes || 0
+                                                : u.minutes,
+                                          }
+                                        : u
+                                    );
+                                  });
+                                }}
+                                className="h-5 w-5 rounded accent-choco-800 cursor-pointer"
+                              />
+                              <span className="text-sm font-semibold text-choco-900">
+                                {app.name}
+                                <span className="ml-1.5 text-[11px] font-medium text-choco-500">
+                                  {app.watts} W
+                                </span>
+                              </span>
+                            </label>
+                            <span className="font-mono text-xs font-semibold text-choco-800 tabular-nums">
+                              {formatBRL(cost)}
+                            </span>
+                          </div>
+                          <div className="mt-2">
+                            <label className="block text-[11px] font-medium text-choco-500 mb-1">
+                              Tempo de uso (minutos)
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              disabled={!usage.enabled}
+                              value={usage.minutes}
+                              onChange={(e) => {
+                                const minutes = Math.max(0, Number(e.target.value) || 0);
+                                setApplianceUsage((prev) => {
+                                  const next = getResolvedApplianceUsage(
+                                    { applianceUsage: prev },
+                                    extraCosts
+                                  );
+                                  return next.map((u) =>
+                                    u.applianceId === app.id ? { ...u, minutes } : u
+                                  );
+                                });
+                              }}
+                              className="w-full min-h-[42px] rounded-xl border border-choco-200 bg-cream-50 px-3 font-mono text-sm text-choco-900 tabular-nums disabled:opacity-50 focus:border-choco-500 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Ingredientes da receita */}
               <div className="border-t border-cream-200 pt-5">

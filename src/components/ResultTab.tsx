@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Printer, Share2 } from 'lucide-react';
+import { Check, FileDown, Printer, Share2 } from 'lucide-react';
 import { ExtraCostsConfig, Ingredient, Recipe } from '../types';
 import {
   UNIT_SHORT,
@@ -87,6 +87,11 @@ export const ResultTab: React.FC<ResultTabProps> = ({
     window.print();
   };
 
+  const handleDownloadPdf = async () => {
+    const { downloadRecipePdf } = await import('../utils/pdf');
+    downloadRecipePdf(selectedRecipe, ingredients, extraCosts);
+  };
+
   const handleShare = async () => {
     const lines = [
       `*Ficha de Custos — ${selectedRecipe.name}*`,
@@ -127,7 +132,7 @@ export const ResultTab: React.FC<ResultTabProps> = ({
       setShareFeedback('Resumo copiado para compartilhar!');
       setTimeout(() => setShareFeedback(null), 3000);
     } catch {
-      setShareFeedback('Use o botão Imprimir / PDF para salvar a ficha.');
+      setShareFeedback('Use o botão Baixar PDF para salvar a ficha.');
       setTimeout(() => setShareFeedback(null), 3000);
     }
   };
@@ -174,10 +179,18 @@ export const ResultTab: React.FC<ResultTabProps> = ({
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl bg-choco-800 px-5 py-2.5 text-sm font-semibold text-cream-50 hover:bg-choco-900 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-choco-200 bg-white px-4 py-2.5 text-sm font-semibold text-choco-900 hover:bg-cream-100 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="h-4 w-4" />
-            <span>Imprimir / PDF</span>
+            <span>Imprimir</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl bg-choco-800 px-5 py-2.5 text-sm font-semibold text-cream-50 hover:bg-choco-900 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <FileDown className="h-4 w-4" />
+            <span>Baixar PDF</span>
           </button>
         </div>
       </div>

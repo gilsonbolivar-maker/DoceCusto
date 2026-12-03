@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { INITIAL_APP_DATA } from '../data/seedData';
 import { AppData } from '../types';
+import { getResolvedApplianceUsage } from '../utils/calculations';
 
 const STORAGE_KEY = 'custo_doce_data_v1';
 
@@ -15,6 +16,28 @@ function isValidAppData(obj: unknown): obj is AppData {
   );
 }
 
+/** Garante compatibilidade com backups e localStorage antigos (sem applianceUsage). */
+export function normalizeAppData(raw: AppData): AppData {
+  const extraCosts = {
+    ...INITIAL_APP_DATA.extraCosts,
+    ...raw.extraCosts,
+    appliances: raw.extraCosts?.appliances ?? INITIAL_APP_DATA.extraCosts.appliances,
+  };
+  const recipes = (raw.recipes || []).map((rec) => {
+    if (Array.isArray(rec.applianceUsage)) return rec;
+    return {
+      ...rec,
+      applianceUsage: getResolvedApplianceUsage(rec, extraCosts),
+    };
+  });
+  return {
+    version: Math.max(raw.version || 1, 2),
+    ingredients: raw.ingredients,
+    recipes,
+    extraCosts,
+  };
+}
+
 export function useAppStorage() {
   const [data, setData] = useState<AppData>(() => {
     try {
@@ -22,15 +45,7 @@ export function useAppStorage() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (isValidAppData(parsed)) {
-          return {
-            version: parsed.version || 1,
-            ingredients: parsed.ingredients,
-            recipes: parsed.recipes,
-            extraCosts: {
-              ...INITIAL_APP_DATA.extraCosts,
-              ...parsed.extraCosts,
-            },
-          };
+          return normalizeAppData(parsed);
         }
       }
     } catch {
@@ -60,15 +75,7 @@ export function useAppStorage() {
           message: 'Arquivo inválido. Verifique se é um backup exportado do Custo Doce.',
         };
       }
-      setData({
-        version: parsed.version || 1,
-        ingredients: parsed.ingredients,
-        recipes: parsed.recipes,
-        extraCosts: {
-          ...INITIAL_APP_DATA.extraCosts,
-          ...parsed.extraCosts,
-        },
-      });
+      setData(normalizeAppData(parsed));
       return {
         ok: true,
         message: `Backup importado: ${parsed.ingredients.length} insumos e ${parsed.recipes.length} receitas carregados.`,

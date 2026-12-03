@@ -306,52 +306,33 @@ export const ExtraCostsTab: React.FC<ExtraCostsTabProps> = ({ extraCosts, onChan
                 Outros aparelhos elétricos
               </h2>
               <p className="text-xs text-choco-500">
-                Batedeira, liquidificador, geladeira e outros equipamentos por receita
+                Cadastre a potência aqui. O tempo de uso (minutos) é definido em cada receita.
               </p>
             </div>
-            <span className="font-mono text-sm font-semibold text-rose-600 tabular-nums">
-              {formatBRL(rates.appliancesCostPerBatch)} / receita
+            <span className="text-[11px] font-semibold text-choco-500 text-right max-w-[9rem] leading-tight">
+              Tempo de uso na receita
             </span>
           </div>
 
           <div className="mt-4 space-y-2.5">
             {extraCosts.appliances.map((app) => {
-              const appCost =
-                app.enabled && app.watts > 0 && app.minutes > 0
-                  ? (app.watts / 1000) * (app.minutes / 60) * extraCosts.kwhPrice
-                  : 0;
               return (
                 <div
                   key={app.id}
                   className="rounded-2xl border border-choco-200 bg-cream-50 p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <label className="flex items-center gap-2.5 cursor-pointer min-h-[36px]">
-                      <input
-                        type="checkbox"
-                        checked={app.enabled}
-                        onChange={(e) =>
-                          updateAppliance(app.id, { enabled: e.target.checked })
-                        }
-                        className="h-5 w-5 rounded accent-choco-800 cursor-pointer"
-                      />
-                      <span className="text-sm font-semibold text-choco-900">
-                        {app.name}
-                      </span>
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-choco-800 tabular-nums">
-                        {formatBRL(appCost)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeAppliance(app.id)}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
-                        aria-label={`Remover ${app.name}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
+                    <span className="text-sm font-semibold text-choco-900">
+                      {app.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeAppliance(app.id)}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      aria-label={`Remover ${app.name}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
 
                   <div className="mt-2.5 grid grid-cols-2 gap-2.5">
@@ -374,7 +355,7 @@ export const ExtraCostsTab: React.FC<ExtraCostsTabProps> = ({ extraCosts, onChan
                     </div>
                     <div>
                       <label className="block text-[11px] font-medium text-choco-500 mb-1">
-                        Tempo de uso (minutos)
+                        Tempo sugerido (min)
                       </label>
                       <input
                         type="number"
@@ -390,6 +371,9 @@ export const ExtraCostsTab: React.FC<ExtraCostsTabProps> = ({ extraCosts, onChan
                       />
                     </div>
                   </div>
+                  <p className="mt-1.5 text-[11px] text-choco-500">
+                    O tempo sugerido é só o ponto de partida em receitas novas.
+                  </p>
                 </div>
               );
             })}
@@ -422,7 +406,7 @@ export const ExtraCostsTab: React.FC<ExtraCostsTabProps> = ({ extraCosts, onChan
                 value={newAppMinutes}
                 onChange={(e) => setNewAppMinutes(e.target.value)}
                 placeholder="Min"
-                aria-label="Minutos de uso"
+                aria-label="Tempo sugerido em minutos para receitas novas"
                 className="sm:col-span-2 min-h-[44px] rounded-xl border border-choco-200 bg-cream-50 px-3 font-mono text-sm text-choco-900 tabular-nums focus:border-choco-500 focus:outline-none"
               />
               <button
@@ -557,6 +541,14 @@ export const ExtraCostsTab: React.FC<ExtraCostsTabProps> = ({ extraCosts, onChan
             </div>
           )}
 
+          {extraCosts.transportMode === 'none' ? (
+            <p className="mt-4 rounded-2xl bg-cream-50 p-4 text-xs text-choco-700 leading-relaxed">
+              Sem deslocamento e sem frete: esta parte do custo fica em{' '}
+              <strong className="font-mono text-choco-900">{formatBRL(0)}</strong> por
+              receita.
+            </p>
+          ) : (
+          <>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold text-choco-800 mb-1.5">
@@ -608,6 +600,8 @@ export const ExtraCostsTab: React.FC<ExtraCostsTabProps> = ({ extraCosts, onChan
             </strong>
             .
           </div>
+          </>
+          )}
         </article>
       </div>
     </section>

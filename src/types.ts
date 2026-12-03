@@ -50,6 +50,8 @@ export interface Recipe {
   profitMarginPercent: number; // Margem de lucro editável (ex: 100)
   ingredients: RecipeIngredientItem[];
   packaging: PackagingItem[];
+  /** Tempo de uso dos aparelhos nesta receita. Ausente = dados antigos (usar cadastro geral). */
+  applianceUsage?: ApplianceUsage[];
   notes?: string;
 }
 
@@ -59,6 +61,13 @@ export interface ApplianceItem {
   id: string;
   name: string;
   watts: number;
+  /** Tempo sugerido (min) para receitas novas. O custo usa o tempo da receita. */
+  minutes: number;
+  enabled: boolean;
+}
+
+export interface ApplianceUsage {
+  applianceId: string;
   minutes: number;
   enabled: boolean;
 }

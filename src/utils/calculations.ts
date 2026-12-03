@@ -1,4 +1,5 @@
 import {
+  ApplianceUsage,
   ExtraCostsConfig,
   Ingredient,
   Recipe,
@@ -37,13 +38,13 @@ export const DEFAULT_HOUSEHOLD_GRAMS = {
   unidade: 50,
 };
 
-export function formatBRL(value: number): string {
+export function formatBRL(value: number, decimals = 2): string {
   const safe = Number.isFinite(value) ? value : 0;
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   }).format(safe);
 }
 
@@ -229,6 +230,61 @@ export function getCompatibleUnitsForIngredient(ingredient?: Ingredient): UnitTy
   return ['g', 'kg', 'xicara', 'colher_sopa', 'colher_cha', 'ml'];
 }
 
+/**
+ * Resolve o tempo de cada aparelho nesta receita.
+ * Se a receita ainda não tem `applianceUsage` (dados antigos no localStorage),
+ * usa minutos e ligado/desligado do cadastro geral.
+ * Aparelhos novos, ainda não listados na receita, entram desligados com 0 min.
+ */
+export function getResolvedApplianceUsage(
+  recipe: Pick<Recipe, 'applianceUsage'>,
+  extra: ExtraCostsConfig
+): ApplianceUsage[] {
+  const saved = recipe.applianceUsage;
+  return (extra.appliances || []).map((app) => {
+    if (Array.isArray(saved)) {
+      const found = saved.find((u) => u.applianceId === app.id);
+      return found
+        ? {
+            applianceId: app.id,
+            minutes: Math.max(0, found.minutes || 0),
+            enabled: !!found.enabled,
+          }
+        : { applianceId: app.id, minutes: 0, enabled: false };
+    }
+    return {
+      applianceId: app.id,
+      minutes: Math.max(0, app.minutes || 0),
+      enabled: !!app.enabled,
+    };
+  });
+}
+
+export function calculateAppliancesCost(
+  recipe: Pick<Recipe, 'applianceUsage'>,
+  extra: ExtraCostsConfig
+): number {
+  const usage = getResolvedApplianceUsage(recipe, extra);
+  const kwh = Math.max(0, extra.kwhPrice);
+  const byId = new Map((extra.appliances || []).map((a) => [a.id, a]));
+  return usage.reduce((sum, u) => {
+    if (!u.enabled || u.minutes <= 0) return sum;
+    const app = byId.get(u.applianceId);
+    if (!app || app.watts <= 0) return sum;
+    return sum + (app.watts / 1000) * (u.minutes / 60) * kwh;
+  }, 0);
+}
+
+export function defaultApplianceUsageForNewRecipe(
+  extra: ExtraCostsConfig
+): ApplianceUsage[] {
+  return (extra.appliances || []).map((app) => ({
+    applianceId: app.id,
+    minutes: Math.max(0, app.minutes || 0),
+    enabled: !!app.enabled && (app.minutes || 0) > 0,
+  }));
+}
+
 export function calculateExtraRates(extra: ExtraCostsConfig) {
   // Custo do forno por hora
   let ovenHourlyCost = 0;
@@ -240,30 +296,25 @@ export function calculateExtraRates(extra: ExtraCostsConfig) {
     ovenHourlyCost = (Math.max(0, extra.electricOvenWatts) / 1000) * Math.max(0, extra.kwhPrice);
   }
 
-  // Outros aparelhos (por lote / receita)
-  const appliancesCostPerBatch = extra.appliances.reduce((sum, app) => {
-    if (!app.enabled || app.watts <= 0 || app.minutes <= 0) return sum;
-    return sum + (app.watts / 1000) * (app.minutes / 60) * Math.max(0, extra.kwhPrice);
-  }, 0);
-
-  // Deslocamento + frete por compra
-  let purchaseTripCost = 0;
+  // Deslocamento + frete: "Sem desloc." não soma frete nem viagem
+  let totalTransportAndShipping = 0;
   if (extra.transportMode === 'fixed') {
-    purchaseTripCost = Math.max(0, extra.transportFixedCost);
+    totalTransportAndShipping =
+      Math.max(0, extra.transportFixedCost) + Math.max(0, extra.shippingFee);
   } else if (extra.transportMode === 'km') {
     const liters =
       extra.vehicleConsumptionKmPerLiter > 0
         ? Math.max(0, extra.transportDistanceKm) / extra.vehicleConsumptionKmPerLiter
         : 0;
-    purchaseTripCost = liters * Math.max(0, extra.fuelPricePerLiter);
+    totalTransportAndShipping =
+      liters * Math.max(0, extra.fuelPricePerLiter) + Math.max(0, extra.shippingFee);
   }
-  const totalTransportAndShipping = purchaseTripCost + Math.max(0, extra.shippingFee);
   const divisor = Math.max(1, Math.round(extra.divideTransportByRecipes || 1));
-  const transportCostPerRecipe = totalTransportAndShipping / divisor;
+  const transportCostPerRecipe =
+    extra.transportMode === 'none' ? 0 : totalTransportAndShipping / divisor;
 
   return {
     ovenHourlyCost,
-    appliancesCostPerBatch,
     totalTransportAndShipping,
     transportCostPerRecipe,
   };
@@ -293,7 +344,7 @@ export function calculateRecipeCostBreakdown(
 
   const rates = calculateExtraRates(extraCosts);
   const ovenCost = (Math.max(0, recipe.ovenTimeMinutes) / 60) * rates.ovenHourlyCost;
-  const appliancesCost = rates.appliancesCostPerBatch;
+  const appliancesCost = calculateAppliancesCost(recipe, extraCosts);
   const energyAndGasCost = ovenCost + appliancesCost;
   const transportCost = rates.transportCostPerRecipe;
 

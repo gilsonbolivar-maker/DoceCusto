@@ -175,9 +175,9 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
       return `${formatBRL(costPerBaseUnit)} / un`;
     }
     if (baseUnit === 'g') {
-      return `${formatBRL(costPerBaseUnit)} / g · ${formatBRL(costPerBaseUnit * 1000)} / kg`;
+      return `${formatBRL(costPerBaseUnit, 4)} / g · ${formatBRL(costPerBaseUnit * 1000)} / kg`;
     }
-    return `${formatBRL(costPerBaseUnit)} / ml · ${formatBRL(costPerBaseUnit * 1000)} / L`;
+    return `${formatBRL(costPerBaseUnit, 4)} / ml · ${formatBRL(costPerBaseUnit * 1000)} / L`;
   };
 
   return (

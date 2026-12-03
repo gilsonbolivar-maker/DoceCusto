@@ -1,6 +1,5 @@
 {
   "name": "Custo Doce",
   "description": "Calculadora de custo de produção para confeitaria de doces e salgados, com funcionamento offline e backup em JSON.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": []
 }

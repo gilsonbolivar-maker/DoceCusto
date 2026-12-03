@@ -95,6 +95,7 @@ export default function App() {
       name: `${rec.name} (Cópia)`,
       ingredients: rec.ingredients.map((i) => ({ ...i, id: createId('ri') })),
       packaging: rec.packaging.map((p) => ({ ...p, id: createId('pk') })),
+      applianceUsage: rec.applianceUsage?.map((u) => ({ ...u })),
     };
     setData((prev) => ({
       ...prev,

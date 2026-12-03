@@ -178,6 +178,11 @@ export const INITIAL_APP_DATA: AppData = {
         { id: 'pk_1', name: 'Embalagem plástica p/ bolo G50', quantity: 1, unitPrice: 3.5 },
         { id: 'pk_2', name: 'Etiqueta adesiva personalizada', quantity: 1, unitPrice: 0.45 },
       ],
+      applianceUsage: [
+        { applianceId: 'app_batedeira', minutes: 10, enabled: true },
+        { applianceId: 'app_liquidificador', minutes: 5, enabled: false },
+        { applianceId: 'app_geladeira', minutes: 60, enabled: true },
+      ],
     },
     {
       id: 'rec_brigadeiro',
@@ -201,6 +206,11 @@ export const INITIAL_APP_DATA: AppData = {
         { id: 'pk_b1', name: 'Forminha nº 4 (unidade)', quantity: 30, unitPrice: 0.08 },
         { id: 'pk_b2', name: 'Caixa para 30 doces', quantity: 1, unitPrice: 4.2 },
         { id: 'pk_b3', name: 'Fita de cetim e etiqueta', quantity: 1, unitPrice: 0.9 },
+      ],
+      applianceUsage: [
+        { applianceId: 'app_batedeira', minutes: 0, enabled: false },
+        { applianceId: 'app_liquidificador', minutes: 0, enabled: false },
+        { applianceId: 'app_geladeira', minutes: 40, enabled: true },
       ],
     },
     {
@@ -227,6 +237,11 @@ export const INITIAL_APP_DATA: AppData = {
       packaging: [
         { id: 'pk_c1', name: 'Caixa para 25 salgados', quantity: 1, unitPrice: 3.8 },
         { id: 'pk_c2', name: 'Papel acoplado / guardanapos', quantity: 1, unitPrice: 0.7 },
+      ],
+      applianceUsage: [
+        { applianceId: 'app_batedeira', minutes: 0, enabled: false },
+        { applianceId: 'app_liquidificador', minutes: 5, enabled: false },
+        { applianceId: 'app_geladeira', minutes: 30, enabled: true },
       ],
     },
   ],
