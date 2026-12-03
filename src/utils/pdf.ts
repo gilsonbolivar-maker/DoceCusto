@@ -12,11 +12,11 @@ function safeName(name: string): string {
   return name.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'receita';
 }
 
-export function downloadRecipePdf(
+export async function downloadRecipePdf(
   recipe: Recipe,
   ingredients: Ingredient[],
   extraCosts: ExtraCostsConfig
-): void {
+): Promise<void> {
   const breakdown = calculateRecipeCostBreakdown(recipe, ingredients, extraCosts);
   const ingMap = new Map(ingredients.map((i) => [i.id, i]));
   const unitSingular = recipe.yieldLabel.replace(/s$/, '') || 'unidade';
@@ -111,10 +111,7 @@ export function downloadRecipePdf(
     );
   }
 
-  y += 6;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(122, 82, 67);
+  y += 8;
   const generated = new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
     month: '2-digit',
@@ -122,7 +119,46 @@ export function downloadRecipePdf(
     hour: '2-digit',
     minute: '2-digit',
   }).format(new Date());
-  doc.text(`Gerado pelo Custo Doce em ${generated}`, margin, y);
+
+  doc.setDrawColor(223, 207, 198);
+  doc.line(margin, y, pageW - margin, y);
+  y += 8;
+
+  const markUrl = `${import.meta.env.BASE_URL}pixelnexo-mark.png`;
+  try {
+    const res = await fetch(markUrl);
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      bytes.forEach((b) => {
+        binary += String.fromCharCode(b);
+      });
+      const dataUrl = `data:image/png;base64,${btoa(binary)}`;
+      const markH = 10;
+      const markW = markH * (88 / 54);
+      doc.addImage(dataUrl, 'PNG', margin, y - 6, markW, markH);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(59, 33, 24);
+      doc.text('Um app PixelNexo BR', margin + markW + 3, y);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(122, 82, 67);
+      doc.text(`pixelnexo.com.br  ·  Gerado pelo Custo Doce em ${generated}`, margin + markW + 3, y + 4.5);
+    } else {
+      throw new Error('mark missing');
+    }
+  } catch {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(59, 33, 24);
+    doc.text('Um app PixelNexo BR', margin, y);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(122, 82, 67);
+    doc.text(`pixelnexo.com.br  ·  Gerado pelo Custo Doce em ${generated}`, margin, y + 4.5);
+  }
 
   doc.save(`custo-doce-${safeName(recipe.name).toLowerCase().replace(/\s+/g, '-')}.pdf`);
 }

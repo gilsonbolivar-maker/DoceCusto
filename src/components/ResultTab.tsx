@@ -89,7 +89,7 @@ export const ResultTab: React.FC<ResultTabProps> = ({
 
   const handleDownloadPdf = async () => {
     const { downloadRecipePdf } = await import('../utils/pdf');
-    downloadRecipePdf(selectedRecipe, ingredients, extraCosts);
+    await downloadRecipePdf(selectedRecipe, ingredients, extraCosts);
   };
 
   const handleShare = async () => {

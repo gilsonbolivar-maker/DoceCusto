@@ -10,6 +10,7 @@ import { BackupModal } from './components/BackupModal';
 import { ExtraCostsTab } from './components/ExtraCostsTab';
 import { IngredientsTab } from './components/IngredientsTab';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
+import { PixelNexoFooter, PixelNexoHeaderCredit } from './components/PixelNexoBrand';
 import { RecipesTab } from './components/RecipesTab';
 import { ResultTab } from './components/ResultTab';
 import { useAppStorage } from './hooks/useLocalStorage';
@@ -142,14 +143,17 @@ export default function App() {
     <div className="min-h-screen bg-cream-50 text-choco-900 pb-24 md:pb-12">
       {/* Top Bar (3-zone contract) */}
       <header className="no-print sticky top-0 z-30 border-b border-choco-200 bg-cream-50/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 md:h-16 max-w-6xl items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setActiveTab('recipes')}
-            className="font-display text-xl font-bold tracking-tight text-choco-900 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Custo Doce
-          </button>
+        <div className="mx-auto flex h-[4.25rem] md:h-[4.5rem] max-w-6xl items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6">
+          <div className="flex flex-col items-start justify-center shrink-0 min-w-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('recipes')}
+              className="font-display text-xl font-bold tracking-tight text-choco-900 whitespace-nowrap cursor-pointer leading-tight"
+            >
+              Custo Doce
+            </button>
+            <PixelNexoHeaderCredit />
+          </div>
 
           <nav
             aria-label="Navegação principal"
@@ -262,6 +266,8 @@ export default function App() {
           })}
         </div>
       </nav>
+
+      <PixelNexoFooter />
 
       <BackupModal
         isOpen={isBackupOpen}
